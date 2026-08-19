@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 مساعد الموارد البشرية - قانون العمل المصري</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 85vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        .header h1 { font-size: 26px; margin-bottom: 8px; }
+        .header p { font-size: 15px; opacity: 0.9; }
+        
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.user { justify-content: flex-start; }
+        .message.bot { justify-content: flex-end; }
+        
+        .message-content {
+            max-width: 75%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            font-size: 15px;
+            word-wrap: break-word;
+        }
+        .message.user .message-content {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .input-container {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            background: white;
+        }
+        .input-wrapper { display: flex; gap: 10px; }
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus { border-color: #667eea; }
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: scale(1.05); }
+        button:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+        
+        .examples { padding: 15px 20px 5px; background: white; }
+        .examples h3 { margin-bottom: 10px; color: #667eea; font-size: 14px; }
+        .example-btn {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 15px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        .example-btn:hover { background: #667eea; color: white; }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 مساعد الموارد البشرية</h1>
+            <p>متخصص في قانون العمل المصري رقم 12 لسنة 2003 وسياسات الشركة</p>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message bot">
+                <div class="message-content">
+                    أهلاً بكِ! 👋 أنا مساعدك الذكي في الموارد البشرية. كيف يمكنني مساعدتكِ اليوم؟
+                </div>
+            </div>
+        </div>
+
+        <div class="examples">
+            <h3>💡 أمثلة للأسئلة:</h3>
+            <span class="example-btn" onclick="askQuestion('كم يوم إجازة سنوية أحصل عليها؟')">كم يوم إجازة سنوية؟</span>
+            <span class="example-btn" onclick="askQuestion('كيف يتم حساب مكافأة نهاية الخدمة؟')">مكافأة نهاية الخدمة</span>
+            <span class="example-btn" onclick="askQuestion('ما هي حقوق المرأة في إجازة الأمومة؟')">إجازة الأمومة</span>
+        </div>
+
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input type="text" id="userInput" placeholder="اكتبي سؤالك هنا..." onkeypress="handleKeyPress(event)">
+                <button id="sendBtn" onclick="sendMessage()">إرسال</button>
+            </div>
+        </div</div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        
+        // رابط البوت الحقيقي الخاص بكِ
+        const BOT_API_URL = "https://1a054a8eb84b378fd1.gradio.live/api/predict";
+        
+        // حفظ تاريخ المحادثة لإرساله للبوت
+        let chatHistory = [];
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+
+        function askQuestion(question) {
+            userInput.value = question;
+            sendMessage();
+        }
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `<div class="message-content">${text}</div>`;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showLoading() {
+            sendBtn.disabled = true;
+            sendBtn.innerText = "جاري التفكير...";
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message bot';
+            loadingDiv.id = 'loadingMessage';
+            loadingDiv.innerHTML = '<div class="message-content"><div class="loading"></div></div>';
+            chatContainer.appendChild(loadingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideLoading() {
+            const loadingDiv = document.getElementById('loadingMessage');
+            if (loadingDiv) loadingDiv.remove();
+            sendBtn.disabled = false;
+            sendBtn.innerText = "إرسال";
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            // 1. عرض رسالة المستخدم
+            addMessage(message, 'user');
+            userInput.value = '';
+            showLoading();
+
+            try {
+                // 2. إرسال الطلب للبوت الحقيقي
+                const response = await fetch(BOT_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        data: [message, chatHistory]
+                    })
+                });
+                
+                const result = await response.json();
+                const botReply = result.data[0]; // الرد يأتي في العنصر الأول
+                
+                hideLoading();
+                addMessage(botReply, 'bot');
+                
+                // 3. تحديث تاريخ المحادثة
+                chatHistory.push([message, botReply]);
+                
+            } catch (error) {
+                hideLoading();
+                addMessage("⚠️ عذراً، لم أستطع الاتصال بالبوت. تأكدى أن جهاز Colab يعمل والرابط نشط.", 'bot');
+                console.error("Error:", error);
+            }
+        }
+    </script>
+</body>
+</html>
